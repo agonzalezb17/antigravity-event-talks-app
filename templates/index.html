@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Insights</title>
+    <meta name="description" content="Stay up to date with Google Cloud BigQuery release notes and share key updates directly to social media.">
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Background decorative blobs for premium gradient effect -->
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <i data-lucide="database"></i>
+                </div>
+                <div>
+                    <h1>BigQuery Release Insights</h1>
+                    <p class="subtitle">Track updates, analyze changes, and share with your network</p>
+                </div>
+            </div>
+            
+            <button id="refresh-btn" class="btn btn-primary" aria-label="Refresh release notes">
+                <i data-lucide="rotate-cw" id="refresh-icon"></i>
+                <span>Refresh Feed</span>
+            </button>
+        </header>
+
+        <section class="toolbar">
+            <div class="search-box">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search release notes (e.g. Gemini, partition)..." aria-label="Search release notes">
+                <button id="clear-search" class="clear-btn" style="display: none;" aria-label="Clear search">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="filters-container">
+                <span class="filter-label">Filter by:</span>
+                <div class="filter-tags" id="filter-tags-list">
+                    <button class="filter-tag active" data-type="all">All Updates</button>
+                    <button class="filter-tag" data-type="Feature">Features</button>
+                    <button class="filter-tag" data-type="Announcement">Announcements</button>
+                    <button class="filter-tag" data-type="Issue">Issues</button>
+                    <button class="filter-tag" data-type="Change">Changes</button>
+                    <button class="filter-tag" data-type="Breaking">Breaking</button>
+                </div>
+            </div>
+        </section>
+
+        <main class="content-section">
+            <!-- Stats overview card -->
+            <div class="stats-bar" id="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-value" id="total-count">0</span>
+                    <span class="stat-label">Total Notes</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="feature-count">0</span>
+                    <span class="stat-label">Features</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="issue-count">0</span>
+                    <span class="stat-label">Issues</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="breaking-count">0</span>
+                    <span class="stat-label">Breaking</span>
+                </div>
+            </div>
+
+            <!-- Feed Content -->
+            <div id="feed-container" class="feed-grid">
+                <!-- Skeleton Loader -->
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+            
+            <!-- Empty State -->
+            <div id="empty-state" class="empty-state" style="display: none;">
+                <i data-lucide="search-code" class="empty-icon"></i>
+                <h3>No release notes match your criteria</h3>
+                <p>Try resetting filters or adjusting your search terms.</p>
+                <button id="reset-filters-btn" class="btn btn-secondary">Reset Filters</button>
+            </div>
+        </main>
+        
+        <footer class="app-footer-bar">
+            <p>BigQuery Release Insights App &bull; Built with Flask &amp; Vanilla Web Technologies</p>
+        </footer>
+    </div>
+
+    <!-- Tweet / Post Dialog (Native HTML5 <dialog> with glassmorphism) -->
+    <dialog id="tweet-dialog" class="glass-dialog">
+        <div class="dialog-header">
+            <h2><i data-lucide="twitter" class="twitter-icon"></i> Draft Post on X</h2>
+            <button id="close-dialog-btn" class="close-icon-btn" aria-label="Close dialog">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        
+        <div class="dialog-body">
+            <div class="source-snippet">
+                <div class="snippet-meta">
+                    <span class="badge" id="dialog-badge">Feature</span>
+                    <span class="date" id="dialog-date">June 17, 2026</span>
+                </div>
+                <p id="dialog-source-text" class="snippet-text"></p>
+            </div>
+            
+            <div class="textarea-container">
+                <label for="tweet-textarea">Customize your post text:</label>
+                <textarea id="tweet-textarea" rows="5" maxlength="280" placeholder="Write something about this update..."></textarea>
+                <div class="textarea-footer">
+                    <div class="hashtags-helper">
+                        <button class="hashtag-chip" data-tag="#BigQuery">#BigQuery</button>
+                        <button class="hashtag-chip" data-tag="#GCP">#GCP</button>
+                        <button class="hashtag-chip" data-tag="#GoogleCloud">#GoogleCloud</button>
+                        <button class="hashtag-chip" data-tag="#DataAnalytics">#DataAnalytics</button>
+                    </div>
+                    <div class="char-counter">
+                        <span id="char-current">0</span>/<span id="char-max">280</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dialog-footer">
+            <button id="copy-btn" class="btn btn-secondary">
+                <i data-lucide="copy"></i>
+                <span>Copy Text</span>
+            </button>
+            <button id="post-btn" class="btn btn-twitter">
+                <i data-lucide="external-link"></i>
+                <span>Post on X</span>
+            </button>
+        </div>
+    </dialog>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast" role="alert" aria-live="polite">
+        <i data-lucide="check-circle-2" class="toast-icon"></i>
+        <span id="toast-message">Copied to clipboard!</span>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
